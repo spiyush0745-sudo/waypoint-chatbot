@@ -7,24 +7,24 @@ export default async (req) => {
     role: m.role === "assistant" ? "assistant" : "user",
     content: String(m.content).slice(0, 1000)
   }));
-  while (clean.length && clean[0].role !== "user") clean.shift();
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": process.env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01"
+      "authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`
     },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 1000, system: RULES, messages: clean })
+    body: JSON.stringify({
+      model: "openrouter/free",
+      messages: [{ role: "system", content: RULES }, ...clean]
+    })
   });
   if (!r.ok) {
     console.error(await r.text());
     return new Response("AI request failed", { status: 502 });
   }
   const data = await r.json();
-  const reply = data.content.filter(c => c.type === "text").map(c => c.text).join("");
-  return Response.json({ reply });
+  return Response.json({ reply: data.choices[0].message.content });
 };
 
 export const config = { path: "/api/chat" };
