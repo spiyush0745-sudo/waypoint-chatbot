@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waypoint youth mentor</title>
+<meta name="claude:search" content="Waypoint is a youth mentoring chatbot website. A young person picks a topic such as studies, careers, friendships or confidence and chats with an AI mentor. It has a teal and yellow design, a short explanation of the project and crisis helplines.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef6f4;--card:#fff;--ink:#10302e;--teal:#0f6b63;--on:#fff;--sun:#ffc83d;--line:#bfd8d3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e2423;--card:#163332;--ink:#e6f3f0;--teal:#6fd0c3;--on:#062221;--line:#2d5250}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e2423;--card:#163332;--ink:#e6f3f0;--teal:#6fd0c3;--on:#062221;--line:#2d5250}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+h1{font-size:2.6rem;line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:1.15rem;margin:24px 0 4px}
+.note{border-left:6px solid var(--sun);padding-left:12px}
+.chat{background:var(--card);border:2px solid var(--line);border-radius:20px;display:flex;flex-direction:column;height:600px;max-height:85vh}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);align-self:flex-start}
+.me{align-self:flex-end;background:var(--teal);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px}
+button,input{font:inherit;border-radius:99px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+input{flex:1;min-width:0}
+#send{background:var(--sun);color:#10302e;font-weight:600}
+:focus-visible{outline:3px solid var(--sun)}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>A mentor to think things through with</h1>
+<p>Waypoint helps young people talk about studies, career choices, friendships and confidence, then pick one small next step.</p>
+<h2>How it works</h2>
+<p>Choose a topic or type what’s on your mind. The mentor listens, asks a question and helps you make a plan.</p>
+<h2>About this project</h2>
+<p>A college project exploring how AI can support youth mentoring. It adds to human mentors and does not replace them.</p>
+<p class="note"><b>In danger or thinking of hurting yourself?</b> In India, call Tele-MANAS on 14416 or emergency services on 112. Please also tell an adult you trust.</p>
+</section>
+<section class="chat" aria-label="Chat with the mentor">
+<div id="log" aria-live="polite"></div>
+<div class="row" id="topics"></div>
+<form class="row" id="form">
+<input id="box" aria-label="Your message" placeholder="Type your message" maxlength="1000" autocomplete="off">
+<button id="send">Send</button>
+</form>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), history=[];
+const RULES="You are Waypoint, a warm AI mentor for people aged 13 to 19. Reply in under 90 words, plain language, at most one question. Listen first, then help them choose a small next step. Keep content age-appropriate. Never ask for names, addresses or contacts, never promise secrecy, and encourage trusted adults. You are not a therapist. If there is any risk of self-harm, abuse or danger, respond seriously and give Tele-MANAS 14416 and emergency 112 (India).";
+const topics={"Exam stress":"I’m stressed about my exams.","Career choices":"I don’t know what career to choose.","Friendships":"I’m having trouble with a friend.","Confidence":"I want to feel more confident."};
+const demo=[[/exam|study|stress/i,"Exams can feel heavy. Which subject worries you most? We can plan one short study block for it."],[/career|job|course/i,"Not knowing yet is okay. What do you enjoy doing, even outside class?"],[/friend/i,"That sounds hard. What happened, and what would you like to be different?"],[/confiden|shy/i,"Confidence grows with small tries. Where would you like to feel braver?"]];
+function add(text,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=text;$('log').append(d);$('log').scrollTop=$('log').scrollHeight;return d}
+const ready=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+let busy=false;
+async function send(text){
+  text=text.trim(); if(!text||busy)return;
+  busy=true; $('box').value=''; add(text,true);
+  if(/suicid|kill myself|end my life|want to die|self.?harm|hurt(ing)? myself|cut(ting)? myself|abus/i.test(text))
+    add("I’m really glad you said this. You deserve help from a person right now. Call Tele-MANAS on 14416, or 112 if you’re in immediate danger, and tell an adult you trust.");
+  const out=add('Thinking…'); history.push({role:'user',content:text});
+  let reply='';
+  const sample=await ready;
+  if(sample){
+    try{
+      const input=history.slice(-12);
+      input[0]={role:input[0].role,content:input[0].content};
+      if(input[0].role!=='user')input.shift();
+      input[0]={role:'user',content:RULES+"\n\nMessage: "+input[0].content};
+      reply=(await sample(input,{cache:false,onText:u=>out.textContent=u.text})).text;
+    }catch(e){out.textContent='The mentor couldn’t reply. Please send your message again in a moment.';history.pop()}
+  }else{
+    try{
+      const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history.slice(-11)})});
+      if(!r.ok)throw 0;
+      reply=(await r.json()).reply;
+    }catch(e){reply='(Demo mode) '+(demo.find(d=>d[0].test(text))?.[1]||"Tell me a bit more. What would you like to change?")}
+  }
+  if(reply){out.textContent=reply;history.push({role:'assistant',content:reply})}
+  busy=false;
+}
+for(const [name,msg] of Object.entries(topics)){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>send(msg);$('topics').append(b)}
+$('form').onsubmit=e=>{e.preventDefault();send($('box').value)};
+add("Hi, I’m Waypoint, an AI mentor. What’s on your mind today?");
+</script>
+</body>
+</html>
