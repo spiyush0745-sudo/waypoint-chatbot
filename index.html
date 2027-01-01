@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Waypoint youth mentor</title>
+<title>Yuva-Path</title>
 <meta name="claude:search" content="Waypoint is a youth mentoring chatbot website. A young person picks a topic such as studies, careers, friendships or confidence and chats with an AI mentor. It has a teal and yellow design, a short explanation of the project and crisis helplines.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ input{flex:1;min-width:0}
 <main>
 <section>
 <h1>A mentor to think things through with</h1>
-<p>Waypoint helps young people talk about studies, career choices, friendships and confidence, then pick one small next step.</p>
+<p>Yuva-Path helps young people talk about studies, career choices, friendships and confidence, then pick one small next step.</p>
 <h2>How it works</h2>
 <p>Choose a topic or type what’s on your mind. The mentor listens, asks a question and helps you make a plan.</p>
 <h2>About this project</h2>
@@ -51,7 +51,7 @@ input{flex:1;min-width:0}
 </main>
 <script>
 const $=id=>document.getElementById(id), history=[];
-const RULES="You are Waypoint, a warm AI mentor for people aged 13 to 19. Reply in under 90 words, plain language, at most one question. Listen first, then help them choose a small next step. Keep content age-appropriate. Never ask for names, addresses or contacts, never promise secrecy, and encourage trusted adults. You are not a therapist. If there is any risk of self-harm, abuse or danger, respond seriously and give Tele-MANAS 14416 and emergency 112 (India).";
+const RULES="You are Yuva-Path, a warm AI mentor for people aged 13 to 19. Reply in under 90 words, plain language, at most one question. Listen first, then help them choose a small next step. Keep content age-appropriate. Never ask for names, addresses or contacts, never promise secrecy, and encourage trusted adults. You are not a therapist. If there is any risk of self-harm, abuse or danger, respond seriously and give Tele-MANAS 14416 and emergency 112 (India).";
 const topics={"Exam stress":"I’m stressed about my exams.","Career choices":"I don’t know what career to choose.","Friendships":"I’m having trouble with a friend.","Confidence":"I want to feel more confident."};
 const demo=[[/exam|study|stress/i,"Exams can feel heavy. Which subject worries you most? We can plan one short study block for it."],[/career|job|course/i,"Not knowing yet is okay. What do you enjoy doing, even outside class?"],[/friend/i,"That sounds hard. What happened, and what would you like to be different?"],[/confiden|shy/i,"Confidence grows with small tries. Where would you like to feel braver?"]];
 function add(text,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=text;$('log').append(d);$('log').scrollTop=$('log').scrollHeight;return d}
@@ -85,7 +85,7 @@ async function send(text){
 }
 for(const [name,msg] of Object.entries(topics)){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>send(msg);$('topics').append(b)}
 $('form').onsubmit=e=>{e.preventDefault();send($('box').value)};
-add("Hi, I’m Waypoint, an AI mentor. What’s on your mind today?");
+add("Hi, I’m Yuva-Path, an AI mentor. What’s on your mind today?");
 </script>
 </body>
 </html>
